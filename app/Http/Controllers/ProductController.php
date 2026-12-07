@@ -77,7 +77,7 @@ class ProductController extends Controller
         $destinationPath = 'images/products';
         $image = $request->file('image');
         $image_name = $image->getClientOriginalName();
-        $path = $request->file('image')->storeAs($destinationPath, $image_name);
+        $path = $request->file('image')->storeAs($destinationPath, $image_name, 'public');
 
         $input['image'] = $image_name;
 
@@ -161,16 +161,16 @@ class ProductController extends Controller
         Log::info("New image uploaded for product ID: $product->id");
 
         // Delete the old image if it exists
-        if ($product->image && file_exists(storage_path('images/products/' . $product->image))) {
-            // Delete the old image from the public directory
-            unlink(storage_path('images/products/' . $product->image));
+        if ($product->image && Storage::disk('public')->exists('images/products/' . $product->image)) {
+            // Delete the old image from the public disk
+            Storage::disk('public')->delete('images/products/' . $product->image);
             Log::info("Old image deleted for product ID: $product->id");
         }
 
         // Store the new image
         $image = $request->file('image');
         $image_name = time() . '_' . $image->getClientOriginalName();  // Generate a unique name for the image
-        $path = $image->storeAs('images/products', $image_name);  // Save the image to the public disk
+        $path = $image->storeAs('images/products', $image_name, 'public');  // Save the image to the public disk
         
         // Update the image field in the database
         $product->image = $image_name;
